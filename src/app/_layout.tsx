@@ -1,9 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { useFonts } from 'expo-font';
+import { Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { FontAssets } from '@/constants/theme';
+import { useNavigationTheme, useStackScreenOptions } from '@/hooks/use-navigation-style';
 import { AuthProvider, useAuth } from '@/lib/auth';
 
 SplashScreen.preventAutoHideAsync();
@@ -24,17 +27,22 @@ export default function RootLayout() {
 
 function RootNavigator() {
   const { session, isLoading } = useAuth();
-  const colorScheme = useColorScheme();
+  // Si una fuente no carga se sigue con la del sistema en vez de dejar la app trabada.
+  const [fontsLoaded, fontError] = useFonts(FontAssets);
+  const navigationTheme = useNavigationTheme();
+  const screenOptions = useStackScreenOptions();
+  const ready = !isLoading && (fontsLoaded || !!fontError);
 
   useEffect(() => {
-    if (!isLoading) SplashScreen.hide();
-  }, [isLoading]);
+    if (ready) SplashScreen.hide();
+  }, [ready]);
 
-  if (isLoading) return null;
+  if (!ready) return null;
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
+    <ThemeProvider value={navigationTheme}>
+      <StatusBar style="auto" />
+      <Stack screenOptions={screenOptions}>
         <Stack.Protected guard={!session}>
           <Stack.Screen name="sign-in" options={{ headerShown: false }} />
           <Stack.Screen name="sign-up" options={{ title: 'Crear cuenta' }} />

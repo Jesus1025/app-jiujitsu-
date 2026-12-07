@@ -1,21 +1,25 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { useTheme } from '@/hooks/use-theme';
+import { FontFamily, withAlpha } from '@/constants/theme';
+import { useScheme, useTheme } from '@/hooks/use-theme';
 
 type Tone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger';
 
+/** Etiqueta pequeña de estado, rellena con un tono suave. */
 export function Badge({ label, tone = 'neutral' }: { label: string; tone?: Tone }) {
   const theme = useTheme();
+  const scheme = useScheme();
   const color = {
     neutral: theme.textSecondary,
     primary: theme.primary,
     success: theme.success,
-    warning: '#B26A00',
+    warning: theme.warning,
     danger: theme.danger,
   }[tone];
 
   return (
-    <View style={[styles.badge, { borderColor: color }]}>
+    <View
+      style={[styles.badge, { backgroundColor: withAlpha(color, scheme === 'dark' ? 0.2 : 0.12) }]}>
       <Text style={[styles.label, { color }]}>{label}</Text>
     </View>
   );
@@ -23,11 +27,10 @@ export function Badge({ label, tone = 'neutral' }: { label: string; tone?: Tone 
 
 const styles = StyleSheet.create({
   badge: {
-    borderWidth: 1,
     borderRadius: 999,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
     alignSelf: 'flex-start',
   },
-  label: { fontSize: 12, fontWeight: 600 },
+  label: { fontFamily: FontFamily.semibold, fontSize: 12, lineHeight: 16 },
 });

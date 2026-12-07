@@ -1,8 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
+import { BrandHero } from '@/components/brand-hero';
 import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
 import { Spacing } from '@/constants/theme';
@@ -23,20 +24,30 @@ export default function OnboardingScreen() {
   }
 
   return (
-    <Screen refreshing={isRefetching} onRefresh={refetch}>
-      <View style={styles.header}>
-        <ThemedText type="title">¡Hola{firstName ? `, ${firstName}` : ''}!</ThemedText>
-        <ThemedText themeColor="textSecondary">
-          Para empezar, únete a tu academia con el código que te dio tu profesor, o crea la tuya si
-          eres profesor.
-        </ThemedText>
-      </View>
+    <Screen
+      safeArea="bottom"
+      refreshing={isRefetching}
+      onRefresh={refetch}
+      hero={
+        <BrandHero
+          title={firstName ? `Hola, ${firstName}` : 'Hola'}
+          subtitle="Únete a tu academia con el código que te dio tu profesor, o crea la tuya si eres profesor."
+        />
+      }>
+      <StatusBar style="light" />
+      <View style={styles.spacer} />
 
       <PendingRequests base="onboarding" />
 
-      <Button title="Unirme con un código" onPress={() => router.push('/onboarding/join')} />
+      <Button
+        title="Unirme con un código"
+        icon="enter-outline"
+        size="lg"
+        onPress={() => router.push('/onboarding/join')}
+      />
       <Button
         title="Crear mi academia (soy profesor)"
+        icon="add-circle-outline"
         variant="secondary"
         onPress={() => router.push('/onboarding/create-academy')}
       />
@@ -49,10 +60,6 @@ export default function OnboardingScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: {
-    gap: Spacing.two,
-    marginTop: Spacing.five,
-    marginBottom: Spacing.two,
-  },
+  spacer: { height: Spacing.two },
   footer: { marginTop: 'auto' },
 });

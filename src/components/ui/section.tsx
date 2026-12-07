@@ -10,27 +10,31 @@ type SectionProps = PropsWithChildren<{
   action?: ReactNode;
 }>;
 
-/** Bloque con título (y acción opcional a la derecha) dentro de una tarjeta. */
+/** Bloque con título por encima (y acción opcional a la derecha) y su contenido en una tarjeta. */
 export function Section({ title, action, children }: SectionProps) {
   return (
-    <Card>
+    <View style={styles.section}>
       <View style={styles.header}>
-        <ThemedText type="smallBold" style={styles.title}>
+        <ThemedText type="heading" accessibilityRole="header" style={styles.title}>
           {title}
         </ThemedText>
-        {action}
+        {action ? <View style={styles.action}>{action}</View> : null}
       </View>
-      {children}
-    </Card>
+      <Card>{children}</Card>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  section: { gap: Spacing.two, marginTop: Spacing.two },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: Spacing.two,
+    paddingHorizontal: Spacing.one,
+    minHeight: 32,
   },
   title: { flexShrink: 1 },
+  action: { marginVertical: -Spacing.two, marginRight: -Spacing.two },
 });

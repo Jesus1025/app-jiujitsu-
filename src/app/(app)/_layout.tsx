@@ -7,6 +7,7 @@ import { Spacing } from '@/constants/theme';
 import { ActiveAcademyProvider, useOptionalAcademy } from '@/features/academies/active-academy';
 import { useMyMemberships } from '@/features/academies/api';
 import { usePushRegistration } from '@/features/notifications/push';
+import { useStackScreenOptions } from '@/hooks/use-navigation-style';
 import { useTheme } from '@/hooks/use-theme';
 import { errorMessage } from '@/lib/errors';
 
@@ -40,10 +41,11 @@ export default function AppLayout() {
 }
 
 function AppStack() {
+  const screenOptions = useStackScreenOptions();
   const hasAcademy = !!useOptionalAcademy();
 
   return (
-    <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
+    <Stack screenOptions={screenOptions}>
       {/* Sin una academia activa solo se ve la entrada: crear o unirse a una. */}
       <Stack.Protected guard={hasAcademy}>
         <Stack.Screen name="(academy)" options={{ headerShown: false }} />

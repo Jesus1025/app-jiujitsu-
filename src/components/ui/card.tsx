@@ -1,17 +1,33 @@
 import type { PropsWithChildren } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
-import { Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { elevation, Radius, Spacing } from '@/constants/theme';
+import { useScheme, useTheme } from '@/hooks/use-theme';
 
-export function Card({ children }: PropsWithChildren) {
+type CardProps = PropsWithChildren<{
+  /** ink: panel índigo destacado (encabezados, tarjeta del cinturón). */
+  tone?: 'default' | 'ink';
+  style?: StyleProp<ViewStyle>;
+}>;
+
+export function Card({ children, tone = 'default', style }: CardProps) {
   const theme = useTheme();
+  const scheme = useScheme();
+  const ink = tone === 'ink';
 
   return (
     <View
       style={[
         styles.card,
-        { backgroundColor: theme.backgroundElement, borderColor: theme.border },
+        ink
+          ? [styles.ink, { backgroundColor: theme.ink, boxShadow: elevation(scheme, 2) }]
+          : {
+              backgroundColor: theme.backgroundElement,
+              borderColor: theme.border,
+              borderWidth: scheme === 'dark' ? StyleSheet.hairlineWidth : 0,
+              boxShadow: elevation(scheme),
+            },
+        style,
       ]}>
       {children}
     </View>
@@ -22,7 +38,12 @@ const styles = StyleSheet.create({
   card: {
     gap: Spacing.two,
     padding: Spacing.three,
-    borderRadius: 16,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: Radius.card,
+  },
+  ink: {
+    borderRadius: Radius.hero,
+    padding: Spacing.four,
+    gap: Spacing.three,
+    overflow: 'hidden',
   },
 });

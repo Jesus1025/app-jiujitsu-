@@ -3,25 +3,40 @@
  * https://docs.expo.dev/guides/color-schemes/
  */
 
-import { Colors, type ThemeColor } from '@/constants/theme';
+import { Colors, luminance, mix, type Theme } from '@/constants/theme';
 import { useOptionalAcademy } from '@/features/academies/active-academy';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
-/** Texto blanco o negro según qué se lee mejor sobre el color dado. */
+/** Texto oscuro o blanco según qué se lee mejor sobre el color dado. */
 function readableOn(hex: string) {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return luminance > 0.6 ? '#11181C' : '#ffffff';
+  return luminance(hex) > 0.6 ? '#101726' : '#FFFFFF';
 }
 
-/** Colores del tema; el color principal es el de la academia activa si lo configuró. */
-export function useTheme(): Record<ThemeColor, string> {
-  const scheme = useColorScheme();
-  const theme = scheme === 'dark' ? 'dark' : 'light';
+/** 'light' o 'dark' según el sistema. */
+export function useScheme(): 'light' | 'dark' {
+  return useColorScheme() === 'dark' ? 'dark' : 'light';
+}
+
+/**
+ * Colores del tema. El color principal es el de la academia activa si lo configuró: se
+ * aclara u oscurece lo justo para que se lea sobre el fondo, y tiñe el panel índigo.
+ */
+export function useTheme(): Theme {
+  const scheme = useScheme();
+  const base = Colors[scheme];
   const brand = useOptionalAcademy()?.academy.primary_color;
 
-  if (brand && /^#[0-9A-Fa-f]{6}$/.test(brand)) {
-    return { ...Colors[theme], primary: brand, onPrimary: readableOn(brand) };
-  }
-  return Colors[theme];
+  if (!brand || !/^#[0-9A-Fa-f]{6}$/.test(brand)) return base;
+
+  const light = luminance(brand);
+  let primary = brand;
+  if (scheme === 'dark' && light < 0.32) primary = mix(brand, '#FFFFFF', 0.38);
+  if (scheme === 'light' && light > 0.72) primary = mix(brand, '#101726', 0.35);
+
+  return {
+    ...base,
+    primary,
+    onPrimary: readableOn(primary),
+    ink: mix(brand, scheme === 'dark' ? '#0C1222' : '#0A0F1C', 0.8),
+  };
 }

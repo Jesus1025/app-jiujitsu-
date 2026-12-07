@@ -13,7 +13,7 @@ import { ListItem } from '@/components/ui/list-item';
 import { Screen } from '@/components/ui/screen';
 import { Section } from '@/components/ui/section';
 import { EmptyState, QueryState } from '@/components/ui/states';
-import { Spacing } from '@/constants/theme';
+import { FontFamily, Spacing } from '@/constants/theme';
 import { useAcademy } from '@/features/academies/active-academy';
 import {
   useAssignQuiz,
@@ -123,7 +123,9 @@ function StaffQuiz({ data }: { data: QuizData }) {
                 key={i}
                 type="small"
                 style={
-                  keys?.get(q.id) === i ? { color: theme.success, fontWeight: 700 } : undefined
+                  keys?.get(q.id) === i
+                    ? { color: theme.success, fontFamily: FontFamily.bold }
+                    : undefined
                 }>
                 {String.fromCharCode(65 + i)}) {option}
                 {keys?.get(q.id) === i ? '  ✓' : ''}

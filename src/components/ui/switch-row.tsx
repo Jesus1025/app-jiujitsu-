@@ -1,7 +1,7 @@
 import { StyleSheet, Switch, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { FontFamily, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type SwitchRowProps = {
@@ -17,7 +17,7 @@ export function SwitchRow({ label, hint, value, onChange }: SwitchRowProps) {
   return (
     <View style={styles.row}>
       <View style={styles.text}>
-        <ThemedText>{label}</ThemedText>
+        <ThemedText style={{ fontFamily: FontFamily.semibold }}>{label}</ThemedText>
         {hint ? (
           <ThemedText type="small" themeColor="textSecondary">
             {hint}
@@ -28,7 +28,9 @@ export function SwitchRow({ label, hint, value, onChange }: SwitchRowProps) {
         accessibilityLabel={label}
         value={value}
         onValueChange={onChange}
-        trackColor={{ true: theme.primary }}
+        trackColor={{ true: theme.primary, false: theme.backgroundSelected }}
+        thumbColor="#FFFFFF"
+        ios_backgroundColor={theme.backgroundSelected}
       />
     </View>
   );

@@ -1,10 +1,11 @@
-import type { PropsWithChildren } from 'react';
+import type { PropsWithChildren, ReactNode } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
   RefreshControl,
   ScrollView,
   StyleSheet,
+  View,
 } from 'react-native';
 import { type Edge, SafeAreaView } from 'react-native-safe-area-context';
 
@@ -19,6 +20,8 @@ type ScreenProps = PropsWithChildren<{
   safeArea?: 'full' | 'bottom' | 'none';
   refreshing?: boolean;
   onRefresh?: () => void;
+  /** Bloque de ancho completo arriba del contenido (sin márgenes laterales). */
+  hero?: ReactNode;
 }>;
 
 const edgesFor: Record<NonNullable<ScreenProps['safeArea']>, Edge[]> = {
@@ -28,7 +31,7 @@ const edgesFor: Record<NonNullable<ScreenProps['safeArea']>, Edge[]> = {
 };
 
 /** Contenedor de pantalla: área segura, scroll, tirar para actualizar y teclado que no tapa campos. */
-export function Screen({ children, safeArea = 'full', refreshing, onRefresh }: ScreenProps) {
+export function Screen({ children, safeArea = 'full', refreshing, onRefresh, hero }: ScreenProps) {
   const theme = useTheme();
 
   return (
@@ -39,14 +42,21 @@ export function Screen({ children, safeArea = 'full', refreshing, onRefresh }: S
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
-          contentContainerStyle={styles.content}
+          contentContainerStyle={styles.scroll}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
           refreshControl={
             onRefresh ? (
-              <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} />
+              <RefreshControl
+                refreshing={!!refreshing}
+                onRefresh={onRefresh}
+                tintColor={theme.primary}
+                colors={[theme.primary]}
+              />
             ) : undefined
           }>
-          {children}
+          {hero}
+          <View style={styles.content}>{children}</View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -56,11 +66,13 @@ export function Screen({ children, safeArea = 'full', refreshing, onRefresh }: S
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   flex: { flex: 1 },
+  scroll: { flexGrow: 1 },
   content: {
     flexGrow: 1,
     gap: Spacing.three,
     padding: Spacing.three,
-    paddingBottom: Spacing.five,
+    paddingTop: Spacing.three,
+    paddingBottom: Spacing.six,
     width: '100%',
     maxWidth: MaxContentWidth,
     alignSelf: 'center',

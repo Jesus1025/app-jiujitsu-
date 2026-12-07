@@ -12,7 +12,6 @@ import { Section } from '@/components/ui/section';
 import { useAcademy } from '@/features/academies/active-academy';
 import { roleLabels, useMyMemberships } from '@/features/academies/api';
 import { useNotifications } from '@/features/community/api';
-import { useTheme } from '@/hooks/use-theme';
 import { supabase } from '@/lib/supabase';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -30,12 +29,11 @@ function Item({
   href: Href;
   badge?: number;
 }) {
-  const theme = useTheme();
   return (
     <ListItem
       title={title}
       subtitle={subtitle}
-      left={<Ionicons name={icon} size={22} color={theme.primary} />}
+      icon={icon}
       right={badge ? <Badge label={String(badge)} tone="danger" /> : undefined}
       onPress={() => router.push(href)}
     />
@@ -67,58 +65,42 @@ export default function MoreScreen() {
   return (
     <Screen safeArea="none">
       <Section title="Avisos">
-        <Item
-          icon="notifications-outline"
-          title="Notificaciones"
-          href="/notifications"
-          badge={unread}
-        />
+        <Item icon="notifications" title="Notificaciones" href="/notifications" badge={unread} />
       </Section>
 
       <Section title="Comunidad">
-        <Item icon="newspaper-outline" title="Noticias y técnica de la semana" href="/news" />
-        {isStaff ? (
-          <Item icon="calendar-outline" title="Calendario y eventos" href="/calendar" />
-        ) : null}
+        <Item icon="newspaper" title="Noticias y técnica de la semana" href="/news" />
+        {isStaff ? <Item icon="calendar" title="Calendario y eventos" href="/calendar" /> : null}
         {isStaff || settings.show_ranking_to_students ? (
-          <Item icon="trophy-outline" title="Ranking de asistencia" href="/ranking" />
+          <Item icon="trophy" title="Ranking de asistencia" href="/ranking" />
         ) : null}
-        <Item icon="chatbubbles-outline" title="Muro de la academia" href="/wall" />
-        <Item icon="document-text-outline" title="Reglamento y documentos" href="/documents" />
-        <Item icon="school-outline" title="Pruebas" href="/quizzes" />
-        <Item icon="play-circle-outline" title="Cursos en video" href="/courses" />
-        <Item
-          icon="pricetag-outline"
-          title={isStaff ? 'Tienda e inventario' : 'Tienda'}
-          href="/store"
-        />
+        <Item icon="chatbubbles" title="Muro de la academia" href="/wall" />
+        <Item icon="document-text" title="Reglamento y documentos" href="/documents" />
+        <Item icon="school" title="Pruebas" href="/quizzes" />
+        <Item icon="play-circle" title="Cursos en video" href="/courses" />
+        <Item icon="pricetag" title={isStaff ? 'Tienda e inventario' : 'Tienda'} href="/store" />
       </Section>
 
       {isStaff ? (
         <Section title="Gestión">
           <Item
-            icon="ribbon-outline"
+            icon="ribbon"
             title="Graduación"
             subtitle="Candidatos y requisitos"
             href="/graduation"
           />
-          <Item icon="people-circle-outline" title="Miembros y solicitudes" href="/members" />
+          <Item icon="people-circle" title="Miembros y solicitudes" href="/members" />
           {isOwner ? (
-            <Item icon="settings-outline" title="Ajustes de la academia" href="/settings" />
+            <Item icon="settings" title="Ajustes de la academia" href="/settings" />
           ) : null}
         </Section>
       ) : null}
 
       <Section title="Mi cuenta">
-        <Item
-          icon="person-circle-outline"
-          title="Mi perfil"
-          subtitle={roleLabels[role]}
-          href="/profile"
-        />
+        <Item icon="person-circle" title="Mi perfil" subtitle={roleLabels[role]} href="/profile" />
         {pendingRequests ? (
           <Item
-            icon="hourglass-outline"
+            icon="hourglass"
             title="Mis solicitudes pendientes"
             href="/academies/requests"
             badge={pendingRequests}
@@ -130,6 +112,7 @@ export default function MoreScreen() {
               .map((m) => (
                 <ListItem
                   key={m.id}
+                  icon="swap-horizontal"
                   title={`Cambiar a ${m.academy?.name}`}
                   subtitle={roleLabels[m.role]}
                   onPress={() => {
@@ -139,11 +122,11 @@ export default function MoreScreen() {
                 />
               ))
           : null}
-        <Item icon="enter-outline" title="Unirme a otra academia" href="/academies/join" />
-        <Item icon="add-circle-outline" title="Crear otra academia" href="/academies/create" />
+        <Item icon="enter" title="Unirme a otra academia" href="/academies/join" />
+        <Item icon="add-circle" title="Crear otra academia" href="/academies/create" />
       </Section>
 
-      <Button title="Cerrar sesión" variant="ghost" onPress={signOut} />
+      <Button title="Cerrar sesión" icon="log-out" variant="danger" onPress={signOut} />
     </Screen>
   );
 }

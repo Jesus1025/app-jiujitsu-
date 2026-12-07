@@ -3,7 +3,6 @@ import { Stack } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 
-import { Ionicons } from '@expo/vector-icons';
 import { Alert } from '@/lib/alert';
 import { Button } from '@/components/ui/button';
 import { FormError } from '@/components/ui/form-error';
@@ -14,14 +13,12 @@ import { EmptyState, QueryState } from '@/components/ui/states';
 import { TextField } from '@/components/ui/text-field';
 import { useAcademy } from '@/features/academies/active-academy';
 import { useDeleteDocument, useDocuments, useUploadDocument } from '@/features/community/api';
-import { useTheme } from '@/hooks/use-theme';
 import { errorMessage } from '@/lib/errors';
 import { signedUrl } from '@/lib/files';
 
 /** Reglamento, manual del alumno nuevo y otros documentos de la academia. */
 export default function DocumentsScreen() {
   const { academy, isStaff } = useAcademy();
-  const theme = useTheme();
   const documents = useDocuments(academy.id);
   const upload = useUploadDocument(academy.id);
   const remove = useDeleteDocument(academy.id);
@@ -94,7 +91,7 @@ export default function DocumentsScreen() {
           key={doc.id}
           title={doc.title}
           subtitle={doc.description ?? doc.file_name}
-          left={<Ionicons name="document-text-outline" size={24} color={theme.primary} />}
+          icon="document-text"
           right={
             isStaff ? (
               <Button

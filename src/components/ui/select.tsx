@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 export type SelectOption<T extends string> = { value: T; label: string; hint?: string };
@@ -47,7 +47,9 @@ export function Select<T extends string>({
 
   return (
     <View style={styles.container}>
-      <ThemedText type="smallBold">{label}</ThemedText>
+      <ThemedText type="smallBold" themeColor="textSecondary">
+        {label}
+      </ThemedText>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={label}
@@ -62,13 +64,13 @@ export function Select<T extends string>({
           numberOfLines={1}>
           {selected?.label ?? placeholder}
         </ThemedText>
-        <Ionicons name="chevron-down" size={18} color={theme.textSecondary} />
+        <Ionicons name="chevron-down" size={18} color={theme.textTertiary} />
       </Pressable>
 
       <Modal visible={open} animationType="slide" onRequestClose={() => setOpen(false)}>
         <SafeAreaView style={[styles.flex, { backgroundColor: theme.background }]}>
           <View style={styles.modalHeader}>
-            <ThemedText type="subtitle">{label}</ThemedText>
+            <ThemedText type="title">{label}</ThemedText>
             {searchable ? (
               <TextField label="Buscar" value={query} onChangeText={setQuery} autoFocus />
             ) : null}
@@ -89,7 +91,9 @@ export function Select<T extends string>({
                   },
                 ]}>
                 <View style={styles.flex}>
-                  <ThemedText>{item.label}</ThemedText>
+                  <ThemedText style={item.value === value && { color: theme.primary }}>
+                    {item.label}
+                  </ThemedText>
                   {item.hint ? (
                     <ThemedText type="small" themeColor="textSecondary">
                       {item.hint}
@@ -115,24 +119,25 @@ export function Select<T extends string>({
 }
 
 const styles = StyleSheet.create({
-  container: { gap: Spacing.one },
+  container: { gap: 6 },
   flex: { flex: 1 },
   field: {
-    minHeight: 48,
+    minHeight: 52,
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: Radius.control,
     paddingHorizontal: Spacing.three,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
   },
-  modalHeader: { padding: Spacing.three, gap: Spacing.three },
+  modalHeader: { padding: Spacing.three, paddingTop: Spacing.four, gap: Spacing.three },
   list: { paddingHorizontal: Spacing.three },
   option: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: Spacing.three,
     paddingHorizontal: Spacing.two,
+    borderRadius: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
     gap: Spacing.two,
   },

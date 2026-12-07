@@ -1,32 +1,45 @@
+import { Ionicons } from '@expo/vector-icons';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
+import type { IconName } from '@/components/ui/icon-tile';
 import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { errorMessage } from '@/lib/errors';
 
 export function LoadingState() {
+  const theme = useTheme();
   return (
     <View style={styles.center}>
-      <ActivityIndicator />
+      <ActivityIndicator color={theme.primary} />
     </View>
   );
 }
 
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+  const theme = useTheme();
   return (
     <View style={styles.center}>
+      <Ionicons name="cloud-offline-outline" size={32} color={theme.textTertiary} />
       <ThemedText style={styles.text}>{errorMessage(error)}</ThemedText>
-      {onRetry ? <Button title="Reintentar" variant="secondary" onPress={onRetry} /> : null}
+      {onRetry ? (
+        <Button title="Reintentar" variant="secondary" icon="refresh" onPress={onRetry} />
+      ) : null}
     </View>
   );
 }
 
-export function EmptyState({ message }: { message: string }) {
+/** Mensaje cuando una lista está vacía, con un ícono opcional encima. */
+export function EmptyState({ message, icon }: { message: string; icon?: IconName }) {
+  const theme = useTheme();
   return (
-    <ThemedText type="small" themeColor="textSecondary" style={styles.text}>
-      {message}
-    </ThemedText>
+    <View style={styles.empty}>
+      {icon ? <Ionicons name={icon} size={28} color={theme.textTertiary} /> : null}
+      <ThemedText type="small" themeColor="textSecondary" style={styles.text}>
+        {message}
+      </ThemedText>
+    </View>
   );
 }
 
@@ -52,5 +65,6 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
     padding: Spacing.four,
   },
+  empty: { alignItems: 'center', gap: Spacing.two, paddingVertical: Spacing.two },
   text: { textAlign: 'center' },
 });

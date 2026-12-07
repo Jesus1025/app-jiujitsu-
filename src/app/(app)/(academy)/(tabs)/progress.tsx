@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { BeltBadge } from '@/components/belt-badge';
 import { ThemedText } from '@/components/themed-text';
@@ -13,7 +13,7 @@ import { Section } from '@/components/ui/section';
 import { Segmented } from '@/components/ui/segmented';
 import { Stat, StatGrid } from '@/components/ui/stat';
 import { EmptyState } from '@/components/ui/states';
-import { Spacing } from '@/constants/theme';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useAcademy } from '@/features/academies/active-academy';
 import { useBelts } from '@/features/academies/api';
 import { useRanking } from '@/features/classes/api';
@@ -31,6 +31,7 @@ import {
   requirementStatus,
   trainingTime,
 } from '@/features/students/helpers';
+import { useTheme } from '@/hooks/use-theme';
 import { formatDate, todayIn } from '@/lib/format';
 
 /** Progreso del alumno (o de cada hijo, para apoderados). */
@@ -79,14 +80,34 @@ function StudentProgress({ student }: { student: Student }) {
   );
   const status = requirementStatus(step, requirements, progress, student.joined_at, today);
   const position = ranking?.find((r) => r.student_id === student.id);
+  const theme = useTheme();
+  const { width } = useWindowDimensions();
+  const beltWidth = Math.min(width, MaxContentWidth) - Spacing.three * 2 - Spacing.four * 2;
 
   return (
     <View style={styles.stack}>
-      <Card>
-        <ThemedText type="smallBold">Cinturón actual</ThemedText>
-        <BeltBadge belt={belt} degree={progress?.degree} width={200} />
+      <Card tone="ink">
+        <View>
+          <ThemedText type="caption" style={{ color: theme.onInkSecondary }}>
+            Cinturón actual
+          </ThemedText>
+          <ThemedText type="title" style={{ color: theme.onInk }}>
+            {belt
+              ? `${belt.name}${progress?.degree ? ` · ${progress.degree}°` : ''}`
+              : 'Sin registrar'}
+          </ThemedText>
+        </View>
+        {belt ? (
+          <BeltBadge
+            belt={belt}
+            degree={progress?.degree}
+            width={beltWidth}
+            animated
+            showLabel={false}
+          />
+        ) : null}
         {progress?.awarded_at ? (
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="small" style={{ color: theme.onInkSecondary }}>
             Desde el {formatDate(progress.awarded_at)}
           </ThemedText>
         ) : null}
@@ -181,12 +202,28 @@ function StudentProgress({ student }: { student: Student }) {
 }
 
 function ProgressBar({ label, value }: { label: string; value: number }) {
-  const percent = Math.max(0, Math.min(1, value)) * 100;
+  const theme = useTheme();
+  const ratio = Math.max(0, Math.min(1, value));
+  const done = ratio >= 1;
   return (
-    <View style={styles.bar}>
-      <ThemedText type="small">{label}</ThemedText>
-      <View style={styles.track}>
-        <View style={[styles.fill, { width: `${percent}%` }]} />
+    <View
+      style={styles.bar}
+      accessibilityRole="progressbar"
+      accessibilityLabel={label}
+      accessibilityValue={{ min: 0, max: 100, now: Math.round(ratio * 100) }}>
+      <View style={styles.barLabel}>
+        <ThemedText type="small">{label}</ThemedText>
+        <ThemedText type="smallBold" style={{ color: done ? theme.success : theme.textSecondary }}>
+          {Math.round(ratio * 100)}%
+        </ThemedText>
+      </View>
+      <View style={[styles.track, { backgroundColor: theme.backgroundSelected }]}>
+        <View
+          style={[
+            styles.fill,
+            { width: `${ratio * 100}%`, backgroundColor: done ? theme.success : theme.primary },
+          ]}
+        />
       </View>
     </View>
   );
@@ -194,7 +231,8 @@ function ProgressBar({ label, value }: { label: string; value: number }) {
 
 const styles = StyleSheet.create({
   stack: { gap: Spacing.three },
-  bar: { gap: Spacing.one },
-  track: { height: 8, borderRadius: 4, backgroundColor: '#8884', overflow: 'hidden' },
-  fill: { height: 8, borderRadius: 4, backgroundColor: '#2E7D32' },
+  bar: { gap: 6 },
+  barLabel: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.two },
+  track: { height: 10, borderRadius: 5, overflow: 'hidden' },
+  fill: { height: 10, borderRadius: 5 },
 });

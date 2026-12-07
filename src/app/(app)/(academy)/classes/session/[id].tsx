@@ -12,7 +12,7 @@ import { Screen } from '@/components/ui/screen';
 import { EmptyState, QueryState } from '@/components/ui/states';
 import { SwitchRow } from '@/components/ui/switch-row';
 import { TextField } from '@/components/ui/text-field';
-import { Spacing } from '@/constants/theme';
+import { FontFamily, Spacing } from '@/constants/theme';
 import { useAcademy } from '@/features/academies/active-academy';
 import { useCategories } from '@/features/academies/api';
 import {
@@ -183,5 +183,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checkMark: { color: '#ffffff', fontWeight: 700 },
+  checkMark: { color: '#ffffff', fontFamily: FontFamily.bold },
 });

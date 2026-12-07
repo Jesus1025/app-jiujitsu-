@@ -1,7 +1,9 @@
 import { Link } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { BrandHero } from '@/components/brand-hero';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { FormError } from '@/components/ui/form-error';
@@ -33,42 +35,55 @@ export default function SignInScreen() {
   }
 
   return (
-    <Screen>
-      <View style={styles.header}>
-        <ThemedText type="title">App Jiu-Jitsu</ThemedText>
-        <ThemedText themeColor="textSecondary">Gestión de tu academia en un solo lugar.</ThemedText>
+    <Screen
+      safeArea="bottom"
+      hero={
+        <BrandHero
+          title="App Jiu-Jitsu"
+          subtitle="Alumnos, clases, pagos y graduaciones de tu academia en un solo lugar."
+        />
+      }>
+      <StatusBar style="light" />
+      <View style={styles.form}>
+        <ThemedText type="subtitle">Entrar</ThemedText>
+        <TextField
+          label="Correo"
+          value={email}
+          onChangeText={setEmail}
+          error={errors.email}
+          placeholder="tu@correo.cl"
+          autoCapitalize="none"
+          autoComplete="email"
+          keyboardType="email-address"
+          textContentType="emailAddress"
+          returnKeyType="next"
+        />
+        <TextField
+          label="Contraseña"
+          value={password}
+          onChangeText={setPassword}
+          error={errors.password}
+          secureTextEntry
+          autoComplete="current-password"
+          textContentType="password"
+          returnKeyType="go"
+          onSubmitEditing={handleSignIn}
+        />
+        <View style={styles.forgot}>
+          <Link href="/forgot-password">
+            <ThemedText type="linkPrimary">¿Olvidaste tu contraseña?</ThemedText>
+          </Link>
+        </View>
+        <FormError message={formError} />
+        <Button title="Entrar" size="lg" onPress={handleSignIn} loading={loading} />
       </View>
 
-      <TextField
-        label="Correo"
-        value={email}
-        onChangeText={setEmail}
-        error={errors.email}
-        autoCapitalize="none"
-        autoComplete="email"
-        keyboardType="email-address"
-        textContentType="emailAddress"
-      />
-      <TextField
-        label="Contraseña"
-        value={password}
-        onChangeText={setPassword}
-        error={errors.password}
-        secureTextEntry
-        autoComplete="current-password"
-        textContentType="password"
-        onSubmitEditing={handleSignIn}
-      />
-      <FormError message={formError} />
-
-      <Button title="Entrar" onPress={handleSignIn} loading={loading} />
-
-      <View style={styles.links}>
-        <Link href="/forgot-password">
-          <ThemedText type="linkPrimary">¿Olvidaste tu contraseña?</ThemedText>
-        </Link>
+      <View style={styles.signUp}>
+        <ThemedText type="small" themeColor="textSecondary">
+          ¿Primera vez aquí?
+        </ThemedText>
         <Link href="/sign-up">
-          <ThemedText type="linkPrimary">¿No tienes cuenta? Créala aquí</ThemedText>
+          <ThemedText type="linkPrimary">Crear una cuenta</ThemedText>
         </Link>
       </View>
     </Screen>
@@ -76,13 +91,14 @@ export default function SignInScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: {
-    gap: Spacing.two,
-    marginTop: Spacing.six,
-    marginBottom: Spacing.four,
-  },
-  links: {
+  form: { gap: Spacing.three, marginTop: Spacing.three },
+  forgot: { alignItems: 'flex-end', marginTop: -Spacing.two },
+  signUp: {
+    flexDirection: 'row',
+    justifyContent: 'center',
     alignItems: 'center',
-    gap: Spacing.two,
+    gap: 6,
+    marginTop: 'auto',
+    paddingTop: Spacing.four,
   },
 });
